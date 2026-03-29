@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Island Escape Room</title>
+<style>
+  body { background: #0b0c10; color: #fff; font-family: Arial; text-align: center; padding: 50px;}
+  .box { background: #1f2833; padding: 30px; border-radius: 10px; max-width: 700px; margin: auto; box-shadow: 0 0 20px #66fcf1;}
+  button { padding: 10px 20px; margin: 5px; cursor: pointer; background: #45a29e; border: none; border-radius: 5px; color: #fff;}
+  button:hover { background: #66fcf1; color: #000;}
+  input { padding: 10px; width: 60%; margin-top: 10px; border-radius: 5px; border: none;}
+  #result { font-weight: bold; margin-top: 15px; color: #66fcf1;}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h1>🏝️ Island Escape Room</h1>
+<div id="story">
+  <p>You wake up on a mysterious abandoned island. Strange clues appear around you, and you realize you must solve puzzles to escape. 🗝️</p>
+  <p>Instructions: Answer <strong>8 questions</strong>. Each correct answer gives you a letter/number. The final question determines the last character of your code. At the end, enter the 8-character code to escape!</p>
+  <button onclick="startGame()">Begin Your Escape</button>
+</div>
+
+<div id="game" style="display:none;">
+  <p id="question"></p>
+  <div id="choices"></div>
+  <p id="result"></p>
+</div>
+
+<div id="codeEntry" style="display:none;">
+  <p>Enter your 8-character code to escape the island:</p>
+  <input id="finalCode" placeholder="ABCDEFG1">
+  <br><button onclick="checkFinalCode()">Escape!</button>
+  <p id="escapeResult"></p>
+</div>
+</div>
+
+<script>
+// 15-question bank with letters/numbers for the code
+const allQuestions = [
+  { q:"Law of Large Numbers states?", c:["A. The probability of an event always increases over time","B. As the number of independent trials increases, the average result comes closer to a single value","C. Outcomes become completely predictable","D. Random events eventually stop occurring"], answer:"B", letter:"L" },
+  { q:"If P(A)=0 then event A will never happen?", c:["True","False"], answer:"False", letter:"A" },
+  { q:"Two events that cannot happen at the same time are called?", c:["Independent events","Complementary events","Disjoint (mutually exclusive) events","Dependent events"], answer:"Disjoint (mutually exclusive) events", letter:"W" },
+  { q:"Complement rule format?", c:["P(A) = 1 − P(not A)","P(not A) = 1 − P(A)","P(A) = P(not A) + 1","P(not A) = P(A) − 1"], answer:"P(not A) = 1 − P(A)", letter:"N" },
+  { q:"Drawing a black sock twice without replacement, are events independent?", c:["Yes, first sock does not affect second","Yes, socks are random","No, removing one changes probability","No, socks are same color"], answer:"No, removing one changes probability", letter:"E" },
+  { q:"Probability of getting exactly 2 heads in 3 flips?", c:["0.234","0.375","0.505","0.676"], answer:"0.375", letter:"S" },
+  { q:"Population p=0.40, n=100, mean?", c:["0.4","0.5","0.6"], answer:"0.4", letter:"C" },
+  { q:"Population p=0.08, n=50, can we use normal model?", c:["Yes","No"], answer:"No", letter:"O" },
+  { q:"Test 90% accurate, disease 10%, probability someone has disease given positive?", c:["0.3","0.5","0.8","0.2"], answer:"0.5", letter:"D" },
+  { q:"If sample size increases from 50 to 200, SD?", c:["Decreases","Increases"], answer:"Decreases", letter:"I" },
+  { q:"85% test, disease 20%, probability someone has disease given positive?", c:["0.2","0.4","0.6","0.8"], answer:"0.6", letter:"G" },
+  { q:"Two events P(A)=0.4, P(B)=0.5, P(A∩B)=0. Events are?", c:["Independent","Mutually exclusive","Both","None"], answer:"Mutually exclusive", letter:"H" },
+  { q:"Security system 90% correct, 15% actual intrusions, probability intruder given alarm?", c:["0.15","0.30","0.50","0.75"], answer:"0.5", letter:"T" },
+  { q:"Sample size n=50 to n=200, SD factor change?", c:["Doubles","Becomes half","Stays the same"], answer:"Becomes half", letter:"R" },
+  { q:"Population p=0.03, n=200, can we use normal model?", c:["Yes","No"], answer:"No", letter:"M" }
+];
+
+// Pick 8 random questions
+let gameQuestions = [];
+while(gameQuestions.length < 8){
+  let q = allQuestions[Math.floor(Math.random()*allQuestions.length)];
+  if(!gameQuestions.includes(q)) gameQuestions.push(q);
+}
+
+let current = 0;
+let code = "";
+
+// Start game
+function startGame(){
+  document.getElementById("story").style.display="none";
+  document.getElementById("game").style.display="block";
+  loadQuestion();
+}
+
+// Load question
+function loadQuestion(){
+  if(current < gameQuestions.length){
+    document.getElementById("question").innerText = gameQuestions[current].q;
+    let choicesHTML = "";
+    gameQuestions[current].c.forEach(opt => {
+      choicesHTML += `<button onclick="selectAnswer('${opt.replace(/'/g,"\\'")}')">${opt}</button>`;
+    });
+    document.getElementById("choices").innerHTML = choicesHTML;
+    document.getElementById("result").innerText = "";
+  } else {
+    document.getElementById("game").style.display="none";
+    document.getElementById("codeEntry").style.display="block";
+  }
+}
+
+// Select answer
+function selectAnswer(ans){
+  if(ans.toLowerCase() === gameQuestions[current].answer.toLowerCase()){
+    code += gameQuestions[current].letter;
+    document.getElementById("result").innerText = `✅ Correct! Code character earned: ${gameQuestions[current].letter}`;
+    current++;
+    setTimeout(loadQuestion, 1000);
+  } else {
+    document.getElementById("result").innerText = "❌ Wrong! Try again.";
+  }
+}
+
+// Final code check
+function checkFinalCode(){
+  const userCode = document.getElementById("finalCode").value.toUpperCase().trim();
+  if(userCode === code){
+    document.getElementById("escapeResult").innerHTML = "🎉 Congratulations! You escaped the island!";
+  } else {
+    document.getElementById("escapeResult").innerText = "❌ Wrong code! Check your code characters.";
+  }
+}
+</script>
+</body>
+</html>
